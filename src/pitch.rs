@@ -26,8 +26,8 @@ fn pitch_shift_pcm(audio: &PcmAudio, pitch: i32) -> PcmAudio {
         return audio.clone();
     }
 
-    let factor = pitch as f64 / 100.0;
-    let channels = audio.channels as usize;
+    let factor = f64::from(pitch) / 100.0;
+    let channels = usize::from(audio.channels);
     let mut samples = Vec::with_capacity(audio.samples.len());
 
     for ch in 0..channels {

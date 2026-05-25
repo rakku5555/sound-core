@@ -1,4 +1,5 @@
 use crate::error::{Result, SoundCoreError};
+use crate::num::f32_to_i16;
 use crate::resample::resample_pcm;
 use crate::wav::PcmAudio;
 
@@ -63,9 +64,10 @@ pub fn to_discord_pcm_bytes(input: &[u8]) -> Result<Vec<u8>> {
 pub fn pcm_to_s16be_interleaved(audio: &PcmAudio) -> Vec<u8> {
     let mut out = Vec::with_capacity(audio.samples.len() * 2);
     for &sample in &audio.samples {
-        let scaled = (sample.clamp(-1.0, 1.0) * 32767.0).round() as i16;
-        out.push((scaled >> 8) as u8);
-        out.push((scaled & 0xFF) as u8);
+        let scaled = f32_to_i16(sample);
+        let [hi, lo] = scaled.to_be_bytes();
+        out.push(hi);
+        out.push(lo);
     }
     out
 }
